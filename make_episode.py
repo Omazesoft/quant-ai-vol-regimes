@@ -135,8 +135,9 @@ def build_frames():
     kicker(a, "Quant AI Lab  ·  Episode 01")
     a.text(5, 6.1, "THE DANGEROUS REGIME", ha="center", fontsize=46, color=INK, fontweight="bold")
     a.text(5, 4.8, "wasn't the one I expected", ha="center", fontsize=28, color=SPIKE, fontweight="bold")
-    a.text(5, 1.3, "Unsupervised regime discovery on 16 years of S&P 500 data",
+    a.text(5, 1.6, "Unsupervised regime discovery on 16 years of S&P 500 data",
            ha="center", fontsize=15, color=MUTED)
+    a.text(5, 1.0, "github.com/girishchawla/quant-ai-vol-regimes", ha="center", fontsize=14, color=ACCENT)
     save(f, 1)
 
     # ---- 2. About ----
@@ -291,7 +292,7 @@ def build_frames():
     a = overlay(f)
     kicker(a, "Quant AI Lab")
     a.text(5, 6.6, "The code is open.", ha="center", fontsize=32, color=INK, fontweight="bold")
-    a.text(5, 5.3, "Learning ML in public — link below.", ha="center", fontsize=20, color=MUTED)
+    a.text(5, 5.3, "github.com/girishchawla/quant-ai-vol-regimes", ha="center", fontsize=18, color=ACCENT, fontweight="bold")
     a.add_patch(plt.Circle((5, 2.9), 0.85, fill=False, lw=3, color=ACCENT))
     a.fill([4.75, 4.75, 5.45], [2.55, 3.25, 2.9], color=ACCENT)  # play-triangle icon
     a.text(5, 1.5, "Subscribe for Episode 02", ha="center", fontsize=17, color=CALM, fontweight="bold")
