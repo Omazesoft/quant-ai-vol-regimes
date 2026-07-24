@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vol Regimes — HyperFrames segment</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { background:#05080f; height:100%; overflow:hidden; font-family:"Inter",sans-serif; }
+  #wrap { position:fixed; inset:0; }
+  /* .stage is exactly what HyperFrames renders: 1920x1080 */
+  #stage {
+    position:absolute; left:50%; top:50%; width:1920px; height:1080px; transform-origin:center center;
+    transform:translate(-50%,-50%) scale(0.5);
+    background:
+      radial-gradient(ellipse 1100px 700px at 20% 0%, rgba(193,154,69,0.10), transparent 60%),
+      radial-gradient(ellipse 900px 700px at 100% 20%, rgba(76,110,160,0.08), transparent 55%),
+      #0f1d33;
+    overflow:hidden;
+  }
+  canvas { position:absolute; inset:0; }
+  .overlay { position:absolute; will-change:opacity,transform; }
+
+  #title { left:50%; top:390px; width:1500px; margin-left:-750px; text-align:center; }
+  #title .eyebrow { font-size:22px; letter-spacing:0.32em; text-transform:uppercase; color:#c19a45; font-weight:600; margin-bottom:24px; }
+  #title h1 { font-family:"Lora",serif; font-size:96px; font-weight:600; color:#faf6ef; line-height:1.05; }
+  #title p { font-size:30px; color:#9fb0c6; margin-top:26px; font-weight:400; }
+
+  #chips { left:50%; bottom:86px; transform:translateX(-50%); display:flex; gap:26px; }
+  .chip { width:400px; padding:22px 26px; border-radius:14px; background:rgba(6,12,24,0.66);
+          border:1px solid rgba(255,255,255,0.09); backdrop-filter:blur(4px); will-change:opacity,transform; }
+  .chip .tag { font-size:19px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; }
+  .chip .head { font-family:"Lora",serif; font-size:27px; color:#faf6ef; margin:6px 0 10px; }
+  .chip .line { font-size:20px; color:#aeb9c8; }
+  .chip .pnl { font-weight:600; }
+
+  #insight { left:50%; top:392px; width:1550px; margin-left:-775px; text-align:center; }
+  #insight .q { font-family:"Lora",serif; font-size:78px; font-weight:600; color:#faf6ef; line-height:1.22; }
+  #insight .q em { font-style:italic; color:#dcb56d; }
+  #insight .sub { font-size:26px; color:#9fb0c6; margin-top:34px; }
+
+  #brand { left:50%; bottom:70px; transform:translateX(-50%); display:flex; align-items:center; gap:14px; }
+  #brand svg { width:34px; height:34px; }
+  #brand span { font-family:"Lora",serif; font-size:30px; color:#e9dcc0; }
+
+  #caption { position:fixed; bottom:14px; left:0; right:0; text-align:center; color:#5f6b7e; font-size:13px; }
+  #caption b { color:#8b98ab; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <canvas id="cv" width="1920" height="1080"></canvas>
+
+    <div id="title" class="overlay">
+      <div class="eyebrow">Quant AI Lab · Episode 01</div>
+      <h1>Volatility Regimes</h1>
+      <p id="subtitle">An unsupervised model, given only S&amp;P 500 prices.</p>
+    </div>
+
+    <div id="chips"></div>
+
+    <div id="insight" class="overlay" style="opacity:0">
+      <div class="q">It isn't how <em>high</em> volatility is —<br>it's how <em>fast it's rising</em>.</div>
+      <div class="sub" id="insightsub"></div>
+    </div>
+
+    <div id="brand" class="overlay" style="opacity:0">
+      <svg viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="6" fill="#16273f"/><path d="M4 22 L12 14 L18 19 L28 7" stroke="#c19a45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="7" r="2.6" fill="#c19a45"/></svg>
+      <span>Quant AI Lab</span>
+    </div>
+  </div>
+</div>
+<div id="caption">▶ Live preview (plays on load, click to replay). <b>HyperFrames renders this exact HTML to a deterministic MP4.</b></div>
+
+<script src="data.js"></script>
+<script>
+const D = REGIME_DATA;
+const DURATION = 18;               // seconds — HyperFrames reads window.DURATION
+const closes = D.close, regs = D.regime, N = D.n;
+const RCOL = ['#3FB950','#E0A83E','#E5484D'];     // calm / spike / stormy
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const W = 1920, H = 1080, R = { l:150, r:1806, t:340, b:892 };
+
+let lo = Infinity, hi = -Infinity;
+for (const c of closes) { if (c < lo) lo = c; if (c > hi) hi = c; }
+const p = (hi - lo) * 0.08; lo -= p; hi += p;
+const X = i => R.l + (i / (N - 1)) * (R.r - R.l);
+const Y = v => R.b - (v - lo) / (hi - lo) * (R.b - R.t);
+
+const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
+const prog = (t,a,b) => clamp((t - a) / (b - a), 0, 1);
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const easeIO  = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x+2,3)/2;
+
+document.getElementById('subtitle').textContent =
+  `An unsupervised model, given only S&P 500 prices — ${N.toLocaleString()} days, ${D.start.slice(0,4)}–${D.end.slice(0,4)}.`;
+document.getElementById('insightsub').textContent =
+  `Spike regime: ${D.stats[1].pnl_bps} bps/day.  Aftermath (higher vol, falling): ${D.stats[2].pnl_bps} bps/day.`;
+
+// build the three regime chips from the REAL stats
+const chipDefs = [
+  { r:0, tag:'CALM',      col:RCOL[0], head:`${D.stats[0].pct}% of days` },
+  { r:1, tag:'SPIKE',     col:RCOL[1], head:'rising fast' },
+  { r:2, tag:'AFTERMATH', col:RCOL[2], head:'high, but falling' },
+];
+const chipsWrap = document.getElementById('chips');
+chipDefs.forEach(d => {
+  const s = D.stats[d.r];
+  const el = document.createElement('div');
+  el.className = 'chip'; el.style.opacity = 0;
+  el.innerHTML = `<div class="tag" style="color:${d.col}">${d.tag}</div>
+    <div class="head">${d.head}</div>
+    <div class="line">vol ${s.rv_21}% · trend ${s.vol_trend>0?'+':''}${s.vol_trend}%
+      · <span class="pnl" style="color:${s.pnl_bps<0?'#E5484D':'#3FB950'}">${s.pnl_bps>0?'+':''}${s.pnl_bps} bps/day</span></div>`;
+  chipsWrap.appendChild(el);
+});
+const chipEls = [...document.querySelectorAll('.chip')];
+const titleEl = document.getElementById('title');
+const insightEl = document.getElementById('insight');
+const brandEl = document.getElementById('brand');
+
+function drawChart(frac, alpha) {
+  ctx.clearRect(0, 0, W, H);
+  ctx.save(); ctx.globalAlpha = alpha;
+  // horizontal gridlines
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1;
+  for (let k = 0; k <= 4; k++) { const y = R.t + (R.b - R.t) * k / 4; ctx.beginPath(); ctx.moveTo(R.l, y); ctx.lineTo(R.r, y); ctx.stroke(); }
+  const count = Math.max(2, Math.floor(frac * N));
+  // year ticks
+  ctx.textAlign = 'center'; ctx.font = '400 20px Inter, sans-serif';
+  for (const yt of D.yearticks) if (yt.i <= count) {
+    const x = X(yt.i);
+    ctx.strokeStyle = 'rgba(255,255,255,0.045)'; ctx.beginPath(); ctx.moveTo(x, R.t); ctx.lineTo(x, R.b); ctx.stroke();
+    ctx.fillStyle = 'rgba(200,205,215,0.4)'; ctx.fillText(yt.year, x, R.b + 36);
+  }
+  // regime-colored line (batched by regime)
+  ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  let i = 1;
+  while (i < count) {
+    const r = regs[i]; ctx.strokeStyle = RCOL[r]; ctx.beginPath(); ctx.moveTo(X(i - 1), Y(closes[i - 1]));
+    while (i < count && regs[i] === r) { ctx.lineTo(X(i), Y(closes[i])); i++; }
+    ctx.stroke();
+  }
+  // drawing head
+  if (frac < 1) { const li = count - 1; ctx.fillStyle = '#f5e9c8'; ctx.beginPath(); ctx.arc(X(li), Y(closes[li]), 6, 0, 7); ctx.fill(); }
+  // crisis markers
+  for (const m of D.markers) {
+    const mo = clamp((frac - m.i / N) / 0.02, 0, 1); if (mo <= 0) continue;
+    const x = X(m.i), y = Y(closes[m.i]); ctx.globalAlpha = alpha * mo;
+    ctx.strokeStyle = 'rgba(193,154,69,0.45)'; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, R.t - 10); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#c19a45'; ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill();
+    ctx.fillStyle = '#e9dcc0'; ctx.font = '600 20px Inter, sans-serif'; ctx.fillText(m.label, x, R.t - 18);
+    ctx.globalAlpha = alpha;
+  }
+  ctx.restore();
+}
+
+function setC(el, opacity, ty) { el.style.opacity = opacity; el.style.transform = `translate(-50%, ${ty}px)`; }
+
+// The single deterministic function HyperFrames drives, frame by frame.
+function seek(t) {
+  const chartFrac = easeIO(prog(t, 2.6, 11));
+  const chartAlpha = 1 - 0.72 * easeIO(prog(t, 14, 15.4));
+  drawChart(chartFrac, chartAlpha);
+
+  const tin = easeOut(prog(t, 0.15, 0.95)), tout = prog(t, 2.05, 2.7);
+  setC(titleEl, tin * (1 - tout), (1 - tin) * 18 - tout * 16);
+
+  chipEls.forEach((el, k) => {
+    const cin = easeOut(prog(t, 11 + k * 0.28, 11.9 + k * 0.28)), cout = prog(t, 13.9, 14.5);
+    el.style.opacity = cin * (1 - cout);
+    el.style.transform = `translateY(${(1 - cin) * 26}px)`;
+  });
+
+  const iin = easeOut(prog(t, 14.4, 15.5));
+  setC(insightEl, iin, (1 - iin) * 26);
+  setC(brandEl, easeOut(prog(t, 15.3, 16.1)), 0);
+}
+window.seek = seek; window.DURATION = DURATION;   // HyperFrames hooks
+
+// ---- browser preview (auto-play + click to replay); ignored by the renderer ----
+let start = null;
+function loop(ts) {
+  if (start === null) start = ts;
+  let t = (ts - start) / 1000;
+  if (t > DURATION + 1.4) { start = ts; t = 0; }
+  seek(Math.min(t, DURATION));
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+document.body.addEventListener('click', () => { start = null; });
+
+// scale the 1920x1080 stage to fit the window (preview only)
+function fit() {
+  const s = Math.min(innerWidth / 1920, (innerHeight - 52) / 1080);
+  document.getElementById('stage').style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>
