@@ -17,27 +17,31 @@ Double-click `segment.html`. It auto-plays an ~18s sequence:
 title → the market drawing in, colored by regime, crises popping as they arrive →
 the three regime stat chips → the "how fast it's rising" punchline. Click to replay.
 
-## Render it to a real MP4 with HyperFrames
+## Render it to a real MP4
 
-### In Codespaces (recommended — nothing to install)
-The devcontainer now ships **Node LTS + ffmpeg + the headless-browser libraries**
-HyperFrames needs (see `.devcontainer/devcontainer.json`). So in a Codespace you
-just render:
+### Included renderer (works today) — `render.mjs`
+`segment.html` exposes a deterministic `window.seek(t)`. `render.mjs` drives it
+frame-by-frame in a headless browser and encodes the frames with ffmpeg — so the MP4
+matches the preview exactly, with no dependency on any framework's format.
+
+In the Codespace (or any machine with Node):
 ```bash
-cd quant-ai/project-01-vol-regimes/hyperframes-demo
-npx hyperframes render segment.html --out segment.mp4 --fps 30 --duration 18 --width 1920 --height 1080
+cd hyperframes-demo
+sudo apt-get update && sudo apt-get install -y ffmpeg   # if not already present
+npm i playwright
+npx playwright install --with-deps chromium             # browser + system libs
+node render.mjs                                          # -> segment.mp4
 ```
-Then download `segment.mp4` from the file explorer (right-click → Download).
-> If you already had the Codespace open before this change, rebuild it first:
-> **Ctrl+Shift+P → "Codespaces: Rebuild Container"** so Node gets installed.
+Then right-click `segment.mp4` → **Download**. (~540 frames at 1920x1080 — a couple
+of minutes on a small Codespace.)
 
-### Locally instead
-1. **Install Node.js** (LTS) from <https://nodejs.org> (or `winget install OpenJS.NodeJS.LTS`), reopen the terminal.
-2. Run the same `npx hyperframes render ...` command above.
-
-Confirm exact flags against the docs — <https://github.com/heygen-com/hyperframes>.
-HyperFrames drives `window.seek(t)` across frames, so what you preview is what you
-get. Drop `segment.mp4` into your episode edit in place of the static chart.
+### Native HyperFrames (future)
+HyperFrames renders compositions written to *its* format — a `#root` element with
+`data-*` clip timing and GSAP timelines registered on `window.__timelines`, seeked via
+Chrome's `beginFrame`. Our prototype is a self-contained canvas + a plain `seek(t)`, so
+`hyperframes render` would need porting to that model (and their timing API is
+currently under-documented). Worth doing if we standardize on HyperFrames — but
+`render.mjs` gets the same MP4 today without it.
 
 > Even better once you're set up: because HyperFrames is *built for agents*, you can
 > ask Claude Code to tweak the animation ("make the COVID crash zoom in", "add a

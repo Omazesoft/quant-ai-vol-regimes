@@ -180,21 +180,28 @@ function seek(t) {
 }
 window.seek = seek; window.DURATION = DURATION;   // HyperFrames hooks
 
-// ---- browser preview (auto-play + click to replay); ignored by the renderer ----
-let start = null;
-function loop(ts) {
-  if (start === null) start = ts;
-  let t = (ts - start) / 1000;
-  if (t > DURATION + 1.4) { start = ts; t = 0; }
-  seek(Math.min(t, DURATION));
-  requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
-document.body.addEventListener('click', () => { start = null; });
+// render mode (?render=1): the frame-stepper controls seek; no autoplay, exact 1:1 scale.
+const RENDER = new URLSearchParams(location.search).has('render');
 
-// scale the 1920x1080 stage to fit the window (preview only)
+// ---- browser preview (auto-play + click to replay). Skipped in render mode. ----
+if (!RENDER) {
+  let start = null;
+  const loop = (ts) => {
+    if (start === null) start = ts;
+    let t = (ts - start) / 1000;
+    if (t > DURATION + 1.4) { start = ts; t = 0; }
+    seek(Math.min(t, DURATION));
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+  document.body.addEventListener('click', () => { start = null; });
+} else {
+  seek(0);
+}
+
+// scale the 1920x1080 stage. Render mode = exact 1:1 (viewport is already 1920x1080).
 function fit() {
-  const s = Math.min(innerWidth / 1920, (innerHeight - 52) / 1080);
+  const s = RENDER ? 1 : Math.min(innerWidth / 1920, (innerHeight - 52) / 1080);
   document.getElementById('stage').style.transform = `translate(-50%,-50%) scale(${s})`;
 }
 addEventListener('resize', fit); fit();
