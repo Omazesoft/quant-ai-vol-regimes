@@ -4,7 +4,7 @@
 
 Part of a quant × AI learning-in-public series. This is a *learner's* project — the goal is understanding the ML loop, not a production trading system.
 
-🎥 **Watch Episode 1:** _<!-- add YouTube link after upload -->_
+🎥 **Watch Episode 1:** https://youtu.be/4rOFEqW19A0
 
 ## What it does
 1. Downloads daily S&P 500 prices (free, via `yfinance`).
