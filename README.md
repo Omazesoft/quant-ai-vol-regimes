@@ -4,6 +4,8 @@
 
 Part of a quant × AI learning-in-public series. This is a *learner's* project — the goal is understanding the ML loop, not a production trading system.
 
+🎥 **Watch Episode 1:** _<!-- add YouTube link after upload -->_
+
 ## What it does
 1. Downloads daily S&P 500 prices (free, via `yfinance`).
 2. Builds features describing "how volatile is the market right now" (realized volatility, vol trend).
@@ -22,6 +24,11 @@ python regimes.py
 - The core ML workflow: data → features → model → evaluate → interpret.
 - k-means clustering and why features must be scaled.
 - **Lookahead bias** — the trap of using future information to label the past. See the `[LESSON]` comments in `regimes.py`. Fixing it is the next project.
+
+## The video
+The episode is built as **code** from the real regime output — a 10-scene animated
+walkthrough, rendered locally (no GPU, no paid tools). See [`hyperframes-demo/`](hyperframes-demo/)
+for the full video-as-code pipeline.
 
 ## Honest caveats
 The "short-vol P&L" is a crude teaching proxy, not a real options backtest. Regime labels from clustering are a modeling choice, not ground truth. This is a first step toward exposing regime risk — not a finished tool.

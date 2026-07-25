@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Quant AI Lab — Episode 01</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:#05080f;height:100%;overflow:hidden;font-family:"Inter",sans-serif}
+  #wrap{position:fixed;inset:0}
+  #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(.5);transform-origin:center center;overflow:hidden;
+    background:radial-gradient(ellipse 1200px 760px at 18% -8%,rgba(193,154,69,.10),transparent 60%),radial-gradient(ellipse 1000px 760px at 100% 15%,rgba(76,110,160,.08),transparent 55%),#0f1d33;color:#e9eef6}
+  canvas{position:absolute;inset:0}
+
+  /* persistent chrome */
+  .chrome{position:absolute;z-index:20}
+  #brandmark{top:54px;left:80px;display:flex;align-items:center;gap:12px}
+  #brandmark svg{width:30px;height:30px}
+  #brandmark span{font-family:"Lora",serif;font-size:24px;color:#e9dcc0}
+  #eplabel{top:60px;right:80px;font-family:"JetBrains Mono",monospace;font-size:15px;letter-spacing:.2em;color:#7d8ba0}
+  #disclaimer{bottom:46px;left:0;right:0;text-align:center;font-size:15px;color:#5f6b7e;letter-spacing:.03em}
+  #progress{position:absolute;bottom:0;left:0;height:4px;background:#c19a45;z-index:20;width:0}
+
+  /* scenes */
+  .scene{position:absolute;left:150px;right:150px;top:250px;bottom:150px;z-index:10;opacity:0;will-change:opacity,transform}
+  .eyebrow{font-family:"JetBrains Mono",monospace;font-size:19px;letter-spacing:.28em;text-transform:uppercase;color:#c9a75f;margin-bottom:30px}
+  h1{font-family:"Lora",serif;font-weight:600;color:#f6f1e7;line-height:1.08}
+  .lead{font-size:33px;color:#c5d0de;line-height:1.5;max-width:1400px;font-weight:400}
+  .lead .g{color:#dcb56d;font-weight:500}
+  em{font-style:italic;color:#dcb56d}
+  .dim{color:#8ea0b6}
+
+  /* title scene */
+  #s_title h1{font-size:96px;max-width:1500px}
+  #s_title .sub{font-size:34px;color:#9fb0c6;margin-top:34px;max-width:1200px}
+
+  /* setup scene */
+  #s_setup h1{font-size:76px;max-width:1400px}
+  #s_setup .row{display:flex;gap:18px;margin-top:40px}
+  .pill{border:1px solid #33465f;border-radius:999px;padding:14px 30px;font-size:24px;color:#c5d0de;background:rgba(255,255,255,.03)}
+
+  /* question / generic big statement */
+  .big{font-family:"Lora",serif;font-size:66px;color:#f6f1e7;line-height:1.2;font-weight:600;max-width:1500px}
+  .kicker{font-size:30px;color:#9fb0c6;margin-bottom:34px;max-width:1300px;line-height:1.5}
+
+  /* method steps */
+  .steps{margin-top:14px}
+  .step{display:flex;align-items:flex-start;gap:26px;margin-bottom:30px;opacity:0}
+  .step .n{flex:none;width:52px;height:52px;border-radius:50%;border:2px solid #c19a45;color:#dcb56d;font-family:"Lora",serif;font-size:26px;display:flex;align-items:center;justify-content:center}
+  .step .tx{font-size:32px;color:#dfe7f1;line-height:1.4;padding-top:6px}
+  .step .tx small{display:block;font-size:23px;color:#8ea0b6;margin-top:4px}
+
+  /* chart scene caption */
+  #s_worked .cap{position:absolute;bottom:0;left:0;font-size:30px;color:#c5d0de}
+  #s_worked .cap b{color:#f6f1e7;font-weight:600}
+
+  /* regime chips */
+  #s_regimes .eyebrow{margin-bottom:26px}
+  .chips{display:flex;gap:30px;margin-top:20px}
+  .chip{flex:1;padding:34px 34px 38px;border-radius:16px;background:rgba(9,16,30,.6);border:1px solid rgba(255,255,255,.09);opacity:0}
+  .chip .tag{font-size:22px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .chip .hd{font-family:"Lora",serif;font-size:34px;color:#f6f1e7;margin:12px 0 18px}
+  .chip .st{font-size:24px;color:#aeb9c8;line-height:1.6}
+  .chip .st b{font-weight:600}
+
+  /* surprise: bars */
+  .bars{margin-top:44px;max-width:1300px}
+  .bar{display:flex;align-items:center;gap:22px;margin-bottom:26px;opacity:0}
+  .bar .lbl{width:280px;text-align:right;font-size:26px;color:#c5d0de}
+  .bar .track{flex:1;height:46px;position:relative}
+  .bar .fill{height:100%;border-radius:8px;width:0}
+  .bar .val{position:absolute;top:50%;transform:translateY(-50%);left:calc(100% + 18px);font-size:26px;font-weight:600;white-space:nowrap}
+
+  /* caveat */
+  #s_caveat .warn{display:inline-flex;align-items:center;gap:16px;font-family:"Lora",serif;font-size:60px;color:#f0b04a;font-weight:600;margin-bottom:30px}
+  #s_caveat .warn svg{width:52px;height:52px}
+
+  /* cta */
+  #s_cta .repo{display:inline-block;margin-top:34px;font-family:"JetBrains Mono",monospace;font-size:28px;color:#dcb56d;border:1px solid #6b5626;border-radius:10px;padding:16px 28px;background:rgba(193,154,69,.07)}
+  #s_cta .next{font-size:30px;color:#c5d0de;margin-top:34px}
+  #s_cta .brand{display:flex;align-items:center;gap:14px;margin-top:46px}
+  #s_cta .brand svg{width:38px;height:38px}
+  #s_cta .brand span{font-family:"Lora",serif;font-size:34px;color:#e9dcc0}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <canvas id="cv" width="1920" height="1080"></canvas>
+
+  <div class="chrome" id="brandmark">
+    <svg viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="6" fill="#16273f"/><path d="M4 22 L12 14 L18 19 L28 7" stroke="#c19a45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="7" r="2.6" fill="#c19a45"/></svg>
+    <span>Quant AI Lab</span>
+  </div>
+  <div class="chrome" id="eplabel">EP.01</div>
+  <div class="chrome" id="disclaimer">Educational only — not financial advice.</div>
+  <div id="progress"></div>
+
+  <!-- 1 TITLE -->
+  <div class="scene" id="s_title">
+    <div class="eyebrow">Quant AI Lab · Episode 01</div>
+    <h1>The dangerous regime wasn't<br>the one I expected.</h1>
+    <div class="sub">I let a machine find market volatility regimes on its own — from price alone.</div>
+  </div>
+
+  <!-- 2 SETUP -->
+  <div class="scene" id="s_setup">
+    <div class="eyebrow">Learning in public</div>
+    <h1>A quant, learning ML<br>out in the open.</h1>
+    <div class="row">
+      <div class="pill">A real experiment</div>
+      <div class="pill">Run just now</div>
+      <div class="pill">Code is open ↓</div>
+    </div>
+  </div>
+
+  <!-- 3 QUESTION -->
+  <div class="scene" id="s_question">
+    <div class="eyebrow">The question</div>
+    <div class="kicker">If you sell options, your backtest averages calm markets and chaos together — and that average <span style="color:#e0e7f0">hides your real risk</span>.</div>
+    <div class="big">Can a model find market regimes on its own — <em>from price alone</em>?</div>
+    <div class="lead dim" style="margin-top:28px">No labels. No telling it what a crash is.</div>
+  </div>
+
+  <!-- 4 METHOD -->
+  <div class="scene" id="s_method">
+    <div class="eyebrow">The method</div>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div class="tx">~16 years of S&amp;P 500 <small>roughly 4,000 trading days</small></div></div>
+      <div class="step"><div class="n">2</div><div class="tx">Two features<small>how volatile it is now · whether volatility is rising or falling</small></div></div>
+      <div class="step"><div class="n">3</div><div class="tx">k-means → 3 regimes <small>unsupervised — it groups the days itself</small></div></div>
+      <div class="step"><div class="n">4</div><div class="tx">Never shown a single crash<small>no labels of any kind</small></div></div>
+    </div>
+  </div>
+
+  <!-- 5 IT WORKED (chart) -->
+  <div class="scene" id="s_worked">
+    <div class="eyebrow">It worked</div>
+    <div class="cap">No labels — yet it marked <b>every real crisis</b> from price alone.</div>
+  </div>
+
+  <!-- 6 REGIMES -->
+  <div class="scene" id="s_regimes">
+    <div class="eyebrow">Three regimes it found</div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <!-- 7 SURPRISE -->
+  <div class="scene" id="s_surprise">
+    <div class="eyebrow">The surprise</div>
+    <div class="kicker">I assumed the <span style="color:#e0e7f0">highest-volatility</span> regime would be the most dangerous. <span class="g">It wasn't.</span></div>
+    <div class="lead">Worst daily P&amp;L for an options seller, by regime:</div>
+    <div class="bars">
+      <div class="bar" id="bar_spike"><div class="lbl">SPIKE <span class="dim">(rising fast)</span></div><div class="track"><div class="fill" style="background:#E0A83E"></div><div class="val" style="color:#E0A83E">−33.7 bps/day</div></div></div>
+      <div class="bar" id="bar_after"><div class="lbl">AFTERMATH <span class="dim">(highest vol)</span></div><div class="track"><div class="fill" style="background:#E5484D"></div><div class="val" style="color:#E5484D">−15.8 bps/day</div></div></div>
+    </div>
+  </div>
+
+  <!-- 8 INSIGHT -->
+  <div class="scene" id="s_insight">
+    <div class="eyebrow">The insight</div>
+    <div class="big" style="font-size:72px">It's not how <em>high</em> volatility is —<br>it's how <em>fast it's rising</em>.</div>
+    <div class="lead" style="margin-top:36px">The damage happens on the way <span class="g">into</span> the storm — not once you're in it.<br><span class="dim">Moderate-and-rising hurt more than high-and-falling.</span></div>
+  </div>
+
+  <!-- 9 CAVEAT -->
+  <div class="scene" id="s_caveat">
+    <div class="warn"><svg viewBox="0 0 24 24" fill="none" stroke="#f0b04a" stroke-width="1.8"><path d="M12 3 L22 20 H2 Z"/><path d="M12 10v5" stroke-linecap="round"/><circle cx="12" cy="17.5" r="0.4" fill="#f0b04a" stroke="none"/></svg> Lookahead bias.</div>
+    <div class="lead">I labeled these regimes using the <span class="g">whole history — including the future</span>. Fine for understanding the past; you couldn't trade it live, because in real time you don't have tomorrow's data.</div>
+    <div class="lead" style="margin-top:28px;color:#e0e7f0">Next episode: catch the spike <em>as it happens</em>.</div>
+  </div>
+
+  <!-- 10 CTA -->
+  <div class="scene" id="s_cta">
+    <div class="eyebrow">Your turn</div>
+    <h1 style="font-size:66px">The code is open. Run it.<br>Tell me what you find.</h1>
+    <div class="repo">github.com/quant-ai-research-lab/quant-ai-vol-regimes</div>
+    <div class="next">Next up: killing the lookahead bias — and turning this into something you could actually see coming.</div>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="6" fill="#16273f"/><path d="M4 22 L12 14 L18 19 L28 7" stroke="#c19a45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="7" r="2.6" fill="#c19a45"/></svg>
+      <span>Quant AI Lab — subscribe</span>
+    </div>
+  </div>
+
+</div></div>
+
+<script src="data.js"></script>
+<script src="episode_timeline.js"></script>
+<script>
+const RENDER = new URLSearchParams(location.search).has('render');
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const prog=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+const easeOut=x=>1-Math.pow(1-x,3);
+const easeIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+
+// ---- chart setup (scene 5) ----
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const closes=REGIME_DATA.close,regs=REGIME_DATA.regime,N=REGIME_DATA.n;
+const RCOL=['#3FB950','#E0A83E','#E5484D'];
+const R={l:150,r:1770,t:400,b:846};
+let lo=1e18,hi=-1e18;for(const c of closes){if(c<lo)lo=c;if(c>hi)hi=c}
+const pd=(hi-lo)*.08;lo-=pd;hi+=pd;
+const X=i=>R.l+(i/(N-1))*(R.r-R.l),Y=v=>R.b-(v-lo)/(hi-lo)*(R.b-R.t);
+function drawChart(frac,alpha){
+  ctx.clearRect(0,0,1920,1080);ctx.save();ctx.globalAlpha=alpha;
+  ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1;
+  for(let k=0;k<=3;k++){const y=R.t+(R.b-R.t)*k/3;ctx.beginPath();ctx.moveTo(R.l,y);ctx.lineTo(R.r,y);ctx.stroke()}
+  const count=Math.max(2,Math.floor(frac*N));
+  ctx.textAlign='center';ctx.font='400 20px Inter';
+  for(const yt of REGIME_DATA.yearticks)if(yt.i<=count){const x=X(yt.i);ctx.fillStyle='rgba(200,205,215,.38)';ctx.fillText(yt.year,x,R.b+38)}
+  ctx.lineWidth=2.4;ctx.lineJoin='round';ctx.lineCap='round';let i=1;
+  while(i<count){const r=regs[i];ctx.strokeStyle=RCOL[r];ctx.beginPath();ctx.moveTo(X(i-1),Y(closes[i-1]));while(i<count&&regs[i]===r){ctx.lineTo(X(i),Y(closes[i]));i++}ctx.stroke()}
+  if(frac<1){const li=count-1;ctx.fillStyle='#f5e9c8';ctx.beginPath();ctx.arc(X(li),Y(closes[li]),6,0,7);ctx.fill()}
+  for(const m of REGIME_DATA.markers){const mo=clamp((frac-m.i/N)/.02,0,1);if(mo<=0)continue;const x=X(m.i),y=Y(closes[m.i]);ctx.globalAlpha=alpha*mo;
+    ctx.strokeStyle='rgba(193,154,69,.45)';ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,R.t-10);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#c19a45';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();
+    ctx.fillStyle='#e9dcc0';ctx.font='600 20px Inter';ctx.fillText(m.label,x,R.t-18);ctx.globalAlpha=alpha}
+  ctx.restore();
+}
+
+// ---- regime chips (scene 6) ----
+const S=REGIME_DATA.stats;
+const chipDefs=[
+  {r:0,tag:'CALM',c:RCOL[0],hd:S[0].pct+'% of days',st:`vol ${S[0].rv_21}% · trend ${S[0].vol_trend}%<br><b style="color:#3FB950">+${S[0].pnl_bps} bps/day</b>`},
+  {r:1,tag:'SPIKE',c:RCOL[1],hd:'rising fast',st:`vol ${S[1].rv_21}% · trend +${S[1].vol_trend}%<br><b style="color:#E5484D">${S[1].pnl_bps} bps/day</b>`},
+  {r:2,tag:'AFTERMATH',c:RCOL[2],hd:'high, but falling',st:`vol ${S[2].rv_21}% · trend ${S[2].vol_trend}%<br><b style="color:#E5484D">${S[2].pnl_bps} bps/day</b>`},
+];
+const chipsWrap=document.getElementById('chips');
+chipDefs.forEach(d=>{const el=document.createElement('div');el.className='chip';
+  el.innerHTML=`<div class="tag" style="color:${d.c}">${d.tag}</div><div class="hd">${d.hd}</div><div class="st">${d.st}</div>`;
+  chipsWrap.appendChild(el)});
+const chipEls=[...document.querySelectorAll('#chips .chip')];
+const methodSteps=[...document.querySelectorAll('#s_method .step')];
+
+const scenes=TIMELINE.map(s=>document.getElementById('s_'+s.name));
+const nextStart=TIMELINE.map((s,i)=>i<TIMELINE.length-1?TIMELINE[i+1].start:TOTAL);
+
+function staggeredIn(els,local,base,step,rise){els.forEach((el,k)=>{const p=easeOut(prog(local,base+k*step,base+k*step+0.7));el.style.opacity=p;el.style.transform=`translateY(${(1-p)*rise}px)`})}
+
+function seek(t){
+  document.getElementById('progress').style.width=(clamp(t/TOTAL,0,1)*1920)+'px';
+  let chartDrawn=false;
+  TIMELINE.forEach((sc,i)=>{
+    const el=scenes[i],vEnd=nextStart[i],local=t-sc.start;
+    const active=t>=sc.start-0.001&&t<vEnd;
+    if(!active){el.style.opacity=0;return}
+    const inP=easeOut(prog(t,sc.start,sc.start+0.5));
+    const outP=prog(t,vEnd-0.4,vEnd);
+    el.style.opacity=inP*(1-outP);
+    el.style.transform=`translateY(${(1-inP)*16 - outP*10}px)`;
+    if(sc.name==='method') staggeredIn(methodSteps,local,0.4,0.55,20);
+    if(sc.name==='worked'){drawChart(easeIO(clamp((local-0.3)/(sc.dur-1.5),0,1)),inP*(1-outP));chartDrawn=true;}
+    if(sc.name==='regimes') staggeredIn(chipEls,local,0.5,0.5,26);
+    if(sc.name==='surprise'){
+      const sp=easeOut(prog(local,1.2,2.2)),af=easeOut(prog(local,1.6,2.6));
+      const sB=document.querySelector('#bar_spike .fill'),aB=document.querySelector('#bar_after .fill');
+      document.getElementById('bar_spike').style.opacity=easeOut(prog(local,1.0,1.6));
+      document.getElementById('bar_after').style.opacity=easeOut(prog(local,1.4,2.0));
+      sB.style.width=(sp*72)+'%';aB.style.width=(af*34)+'%';
+    }
+  });
+  if(!chartDrawn) ctx.clearRect(0,0,1920,1080);
+}
+window.seek=seek;window.DURATION=TOTAL;
+
+if(RENDER){document.getElementById('progress');}
+else{
+  let start=null;
+  const loop=ts=>{if(start===null)start=ts;let t=(ts-start)/1000;if(t>TOTAL+1.2){start=ts;t=0}seek(Math.min(t,TOTAL));requestAnimationFrame(loop)};
+  requestAnimationFrame(loop);
+  document.body.addEventListener('click',()=>{start=null});
+}
+function fit(){const s=RENDER?1:Math.min(innerWidth/1920,(innerHeight-10)/1080);document.getElementById('stage').style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+</script>
+</body>
+</html>

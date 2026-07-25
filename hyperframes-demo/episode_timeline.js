@@ -1,0 +1,2 @@
+const TIMELINE = [{"name": "title", "start": 0.0, "dur": 7.61}, {"name": "setup", "start": 8.06, "dur": 10.06}, {"name": "question", "start": 18.57, "dur": 16.56}, {"name": "method", "start": 35.58, "dur": 21.55}, {"name": "worked", "start": 57.58, "dur": 17.16}, {"name": "regimes", "start": 75.19, "dur": 19.25}, {"name": "surprise", "start": 94.89, "dur": 16.51}, {"name": "insight", "start": 111.85, "dur": 17.23}, {"name": "caveat", "start": 129.53, "dur": 20.02}, {"name": "cta", "start": 150.0, "dur": 17.59}];
+const TOTAL = 167.59;
