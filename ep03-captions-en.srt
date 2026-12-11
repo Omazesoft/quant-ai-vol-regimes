@@ -1,0 +1,295 @@
+1
+00:00:00,000 --> 00:00:03,766
+Episode 2 ended with a warning: still not
+a real
+
+2
+00:00:03,766 --> 00:00:07,531
+backtest. This episode fixes that — costs,
+slippage, position sizing,
+
+3
+00:00:07,531 --> 00:00:11,297
+and everything expressed as returns on
+capital. And the answer
+
+4
+00:00:11,297 --> 00:00:13,180
+is not what I hoped.
+
+5
+00:00:13,630 --> 00:00:18,017
+Quick recap. The walk-forward signal
+refits every month on past
+
+6
+00:00:18,017 --> 00:00:22,404
+data only, with a two-year burn-in, and it
+agrees with
+
+7
+00:00:22,404 --> 00:00:26,791
+the original hindsight labels 74.8% of the
+time. What was
+
+8
+00:00:26,791 --> 00:00:31,178
+missing: transaction costs, slippage,
+position sizing, and returns on capital.
+
+9
+00:00:31,178 --> 00:00:33,810
+This episode adds all of it.
+
+10
+00:00:34,260 --> 00:00:38,305
+Three steps. First, charge every trade: 3
+basis points base
+
+11
+00:00:38,305 --> 00:00:42,350
+case, with 0 and 10 shown for comparison,
+plus 2
+
+12
+00:00:42,350 --> 00:00:46,395
+basis points of slippage on days the
+position actually flips.
+
+13
+00:00:46,395 --> 00:00:50,440
+Second, three ways to size the position:
+always on, scaled
+
+14
+00:00:50,440 --> 00:00:54,485
+by regime, and targeted at 12% volatility.
+Third, lag every
+
+15
+00:00:54,485 --> 00:00:58,530
+position by one day — a signal you only
+know
+
+16
+00:00:58,530 --> 00:01:02,170
+at the close cannot be traded at that
+close.
+
+17
+00:01:02,620 --> 00:01:07,140
+Here are the equity curves, net of base
+costs, starting
+
+18
+00:01:07,140 --> 00:01:11,659
+from the first signal in January 2012.
+Always on ends
+
+19
+00:01:11,659 --> 00:01:16,179
+down 38%. Regime-scaled ends up 56%.
+Volatility-targeted ends up 100%.
+
+20
+00:01:16,179 --> 00:01:21,150
+Same signal, same data — the sizing is
+doing the work.
+
+21
+00:01:21,600 --> 00:01:25,971
+First, the implementation lag alone. For
+always on, the lag
+
+22
+00:01:25,971 --> 00:01:30,342
+costs nothing — 0.0 percentage points —
+because the position
+
+23
+00:01:30,342 --> 00:01:34,713
+never changes, so there is nothing to lag.
+For regime-scaled
+
+24
+00:01:34,713 --> 00:01:39,085
+it costs 0.62 percentage points a year.
+For volatility-targeted, 0.28.
+
+25
+00:01:39,085 --> 00:01:44,330
+The lag is real, but it is not what kills
+the trade.
+
+26
+00:01:44,780 --> 00:01:48,927
+Now the costs. Always on barely trades —
+0.1 flips
+
+27
+00:01:48,927 --> 00:01:53,074
+a year — so costs are almost nothing: zero
+point
+
+28
+00:01:53,074 --> 00:01:57,220
+3 basis points a year, and the result is
+the
+
+29
+00:01:57,220 --> 00:02:01,367
+same at zero, three, or 10 basis points.
+Regime-scaled trades
+
+30
+00:02:01,367 --> 00:02:05,514
+31 times a year, so costs bite: 87 basis
+points
+
+31
+00:02:05,514 --> 00:02:09,661
+a year at the base case, and at 10 basis
+
+32
+00:02:09,661 --> 00:02:13,808
+points its return falls from 3.6% to 1.8%.
+Volatility-targeted trades
+
+33
+00:02:13,808 --> 00:02:17,954
+5 times a year, so costs barely touch it:
+11
+
+34
+00:02:17,954 --> 00:02:22,101
+basis points a year, and it stays above
+4.5% even
+
+35
+00:02:22,101 --> 00:02:23,760
+at 10 basis points.
+
+36
+00:02:24,210 --> 00:02:31,975
+So the three variants, net of base costs.
+Always on:
+
+37
+00:02:31,975 --> 00:02:39,740
+-3.1% a year, Sharpe -0.37, max drawdown
+76%. Regime-scaled: +3.0%,
+
+38
+00:02:39,740 --> 00:02:47,505
+Sharpe 0.75, drawdown 44%.
+Volatility-targeted: +4.8%, Sharpe 1.34,
+
+39
+00:02:47,505 --> 00:02:55,270
+The signal does not make selling
+volatility profitable. Sizing does.
+
+40
+00:02:55,720 --> 00:03:00,006
+And how fragile is all of this? Change the
+refit
+
+41
+00:03:00,006 --> 00:03:04,292
+from monthly to quarterly: nothing
+changes. Change the burn-in: the
+
+42
+00:03:04,292 --> 00:03:08,578
+headline moves by about two percentage
+points. But change the
+
+43
+00:03:08,578 --> 00:03:12,865
+safe daily move — the buffer — from 1.2%
+to
+
+44
+00:03:12,865 --> 00:03:17,151
+1.8% percent, and the always-on headline
+swings from -12.7% to
+
+45
+00:03:17,151 --> 00:03:21,437
++3.3%. The whole result hinges on two
+teaching-proxy parameters: the
+
+46
+00:03:21,437 --> 00:03:23,580
+buffer, and the daily premium.
+
+47
+00:03:24,030 --> 00:03:27,270
+Here is the honest answer. After costs and
+a one-day
+
+48
+00:03:27,270 --> 00:03:30,510
+lag, the always-on proxy loses three point
+one percent a
+
+49
+00:03:30,510 --> 00:03:33,750
+year — and costs are not the reason,
+because even
+
+50
+00:03:33,750 --> 00:03:36,990
+at zero costs it loses the same. The
+regime signal
+
+51
+00:03:36,990 --> 00:03:40,230
+is not a standalone edge for selling
+volatility. It is
+
+52
+00:03:40,230 --> 00:03:43,470
+a risk switch: it tells you when not to
+sell
+
+53
+00:03:43,470 --> 00:03:46,710
+it. Size by regime or by volatility, and
+the same
+
+54
+00:03:46,710 --> 00:03:49,950
+signal turns positive — but remember, that
+result still rests
+
+55
+00:03:49,950 --> 00:03:53,190
+on the proxy's own assumptions, and the
+next test is
+
+56
+00:03:53,190 --> 00:03:56,430
+whether any of this works on another asset
+at all.
+
+57
+00:03:56,880 --> 00:04:00,277
+The code is open, updated for Episode 3.
+Run it
+
+58
+00:04:00,277 --> 00:04:03,675
+yourself, change the assumptions, and tell
+me what survives. I
+
+59
+00:04:03,675 --> 00:04:07,072
+am learning this in public, one honest
+revision at a
+
+60
+00:04:07,072 --> 00:04:10,130
+time. Subscribe if that is your kind of
+thing.
+

@@ -1,0 +1,185 @@
+1
+00:00:00,000 --> 00:00:03,456
+I fixed the lookahead bias from last
+episode. The finding
+
+2
+00:00:03,456 --> 00:00:06,220
+I was proud of did not survive intact.
+
+3
+00:00:06,670 --> 00:00:10,772
+Quick recap. Last time, an unsupervised
+model found three volatility
+
+4
+00:00:10,772 --> 00:00:14,874
+regimes in the S&P 500, fit on the whole
+history.
+
+5
+00:00:14,874 --> 00:00:18,977
+I flagged the honest problem on camera:
+that is lookahead
+
+6
+00:00:18,977 --> 00:00:23,079
+bias. You could not have traded on it
+live. This
+
+7
+00:00:23,079 --> 00:00:25,130
+episode fixes that, for real.
+
+8
+00:00:25,580 --> 00:00:29,499
+This time, the model only ever sees the
+past. It
+
+9
+00:00:29,499 --> 00:00:33,419
+refits every month, using only data
+available up to that
+
+10
+00:00:33,419 --> 00:00:37,338
+point, a genuine walk-forward signal, with
+a two-year burn-in before
+
+11
+00:00:37,338 --> 00:00:39,690
+it can say anything at all.
+
+12
+00:00:40,140 --> 00:00:43,226
+Watch what a live version of this signal
+actually would
+
+13
+00:00:43,226 --> 00:00:46,620
+have seen, day by day, with no peek at the
+future.
+
+14
+00:00:47,070 --> 00:00:51,150
+Here is the first surprise. Compared to
+the original hindsight
+
+15
+00:00:51,150 --> 00:00:55,230
+labels, the walk-forward signal agrees
+only 73.8% of the time.
+
+16
+00:00:55,230 --> 00:00:59,310
+More than one in four days, removing the
+peek at
+
+17
+00:00:59,310 --> 00:01:01,350
+the future changes the answer.
+
+18
+00:01:01,800 --> 00:01:07,385
+Last episode's cleanest finding was that
+the rising-volatility regime was
+
+19
+00:01:07,385 --> 00:01:12,970
+worse than the falling one, by about
+2-to-1. Under a
+
+20
+00:01:12,970 --> 00:01:18,555
+fair, real-time test, that gap almost
+vanishes. Rising: -13.3 basis
+
+21
+00:01:18,555 --> 00:01:24,140
+points a day. Falling, highest vol: -13.5.
+Statistically, a tie.
+
+22
+00:01:24,590 --> 00:01:28,471
+And fixing lookahead bias reveals a cost
+you cannot see
+
+23
+00:01:28,471 --> 00:01:32,352
+until you build it. The signal needs two
+years of
+
+24
+00:01:32,352 --> 00:01:36,233
+history before it exists at all. It
+completely missed the
+
+25
+00:01:36,233 --> 00:01:40,115
+2011 debt crisis. Not bad luck.
+Structurally invisible, because a
+
+26
+00:01:40,115 --> 00:01:45,160
+live version of this system did not exist
+yet in August of 2011.
+
+27
+00:01:45,610 --> 00:01:48,705
+The real lesson here is not about
+volatility regimes. It
+
+28
+00:01:48,705 --> 00:01:51,800
+is that backtests lie a little, and the
+only way
+
+29
+00:01:51,800 --> 00:01:54,895
+to find out how much is to build the
+walk-forward
+
+30
+00:01:54,895 --> 00:01:57,990
+version and watch the story change in
+front of you.
+
+31
+00:01:58,440 --> 00:02:02,464
+Now the next honest gap, because it
+matters. This still
+
+32
+00:02:02,464 --> 00:02:06,487
+is not a real backtest. No transaction
+costs, no slippage,
+
+33
+00:02:06,487 --> 00:02:10,511
+and a monthly refit is a modeling choice,
+not a
+
+34
+00:02:10,511 --> 00:02:13,730
+law of nature. Stress-testing those
+choices is next.
+
+35
+00:02:14,180 --> 00:02:17,442
+The code is open, updated for the
+walk-forward version. Run
+
+36
+00:02:17,442 --> 00:02:20,704
+it yourself, and tell me what changes. I
+am learning
+
+37
+00:02:20,704 --> 00:02:23,966
+this in public, one honest revision at a
+time. Subscribe
+
+38
+00:02:23,966 --> 00:02:26,250
+if that is your kind of thing.
+

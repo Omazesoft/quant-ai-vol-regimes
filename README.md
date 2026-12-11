@@ -21,18 +21,29 @@ python regimes.py
 ```
 (Needs internet to download data. Runs on any laptop, no GPU.)
 
+Episode 3 (costs, slippage, sizing):
+```
+python regimes_ep3_costs.py   # writes ep3_results.json
+```
+
 ## What you'll learn
 - The core ML workflow: data → features → model → evaluate → interpret.
 - k-means clustering and why features must be scaled.
 - **Lookahead bias** — the trap of using future information to label the past. See the `[LESSON]` comments in `regimes.py`. Fixed in `regimes_walkforward.py` (Episode 2) with an expanding-window, walk-forward signal — see what changed when the peek at the future was removed.
 
 ## The videos
-Both episodes are built as **code** from the real regime output — 10-scene animated
+All episodes are built as **code** from the real regime output — animated
 walkthroughs, rendered locally (no GPU, no paid tools).
 - Episode 1: [`hyperframes-demo/`](hyperframes-demo/)
 - Episode 2: [`hyperframes-demo2/`](hyperframes-demo2/) — built on `regimes_walkforward.py`'s real
   output (73.8% agreement with Episode 1's hindsight labels; the "rising vs. falling" P&L gap
   nearly vanishes under a fair, walk-forward test)
+- Episode 3: [`hyperframes-demo3/`](hyperframes-demo3/) — built on `regimes_ep3_costs.py`:
+  transaction costs, slippage, a one-day implementation lag and three position-sizing variants,
+  expressed as returns on capital. Always-on loses −3.1%/yr net — and −3.1% even at zero
+  costs, so costs are not the reason. Regime-scaled sizing: +3.0%/yr. Vol-targeted: +4.8%/yr
+  (Sharpe 1.34). Fragile in one place: moving the safe-move buffer from 1.2% to 1.8% swings
+  the always-on headline from −12.7% to +3.3%. The signal is a risk switch, not a standalone edge.
 
 ## Honest caveats
 The "short-vol P&L" is a crude teaching proxy, not a real options backtest. Regime labels from clustering are a modeling choice, not ground truth. This is a first step toward exposing regime risk — not a finished tool.

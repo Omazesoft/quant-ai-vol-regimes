@@ -1,0 +1,9 @@
+# generated media & intermediates — regenerate with the pipeline scripts
+*.mp4
+*.m4a
+*.mp3
+scenes/
+frames/
+concat.txt
+node_modules/
+package-lock.json

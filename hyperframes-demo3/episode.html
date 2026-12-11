@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Quant AI Lab — Episode 03</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:#05080f;height:100%;overflow:hidden;font-family:"Inter",sans-serif}
+  #wrap{position:fixed;inset:0}
+  #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(.5);transform-origin:center center;overflow:hidden;
+    background:radial-gradient(ellipse 1200px 760px at 18% -8%,rgba(193,154,69,.10),transparent 60%),radial-gradient(ellipse 1000px 760px at 100% 15%,rgba(76,110,160,.08),transparent 55%),#0f1d33;color:#e9eef6}
+  canvas{position:absolute;inset:0}
+
+  .chrome{position:absolute;z-index:20}
+  #brandmark{top:54px;left:80px;display:flex;align-items:center;gap:12px}
+  #brandmark svg{width:30px;height:30px}
+  #brandmark span{font-family:"Lora",serif;font-size:24px;color:#e9dcc0}
+  #eplabel{top:60px;right:80px;font-family:"JetBrains Mono",monospace;font-size:15px;letter-spacing:.2em;color:#7d8ba0}
+  #disclaimer{bottom:46px;left:0;right:0;text-align:center;font-size:15px;color:#5f6b7e;letter-spacing:.03em}
+  #progress{position:absolute;bottom:0;left:0;height:4px;background:#c19a45;z-index:20;width:0}
+
+  .scene{position:absolute;left:150px;right:150px;top:250px;bottom:150px;z-index:10;opacity:0;will-change:opacity,transform}
+  .eyebrow{font-family:"JetBrains Mono",monospace;font-size:19px;letter-spacing:.28em;text-transform:uppercase;color:#c9a75f;margin-bottom:30px}
+  h1{font-family:"Lora",serif;font-weight:600;color:#f6f1e7;line-height:1.08}
+  .lead{font-size:33px;color:#c5d0de;line-height:1.5;max-width:1400px;font-weight:400}
+  .lead .g{color:#dcb56d;font-weight:500}
+  em{font-style:italic;color:#dcb56d}
+  .dim{color:#8ea0b6}
+
+  #s_hook h1{font-size:88px;max-width:1550px}
+  #s_hook .sub{font-size:34px;color:#9fb0c6;margin-top:34px;max-width:1300px}
+
+  #s_recap h1{font-size:70px;max-width:1450px}
+  #s_recap .row{display:flex;gap:18px;margin-top:40px;flex-wrap:wrap}
+  .pill{border:1px solid #33465f;border-radius:999px;padding:14px 30px;font-size:24px;color:#c5d0de;background:rgba(255,255,255,.03)}
+  .pill.warn{border-color:#6b5626;color:#dcb56d}
+  .pill.fix{border-color:#2f6b4a;color:#7fd9a8}
+
+  .big{font-family:"Lora",serif;font-size:66px;color:#f6f1e7;line-height:1.2;font-weight:600;max-width:1550px}
+  .kicker{font-size:30px;color:#9fb0c6;margin-bottom:34px;max-width:1350px;line-height:1.5}
+
+  .steps{margin-top:14px}
+  .step{display:flex;align-items:flex-start;gap:26px;margin-bottom:30px;opacity:0}
+  .step .n{flex:none;width:52px;height:52px;border-radius:50%;border:2px solid #c19a45;color:#dcb56d;font-family:"Lora",serif;font-size:26px;display:flex;align-items:center;justify-content:center}
+  .step .tx{font-size:32px;color:#dfe7f1;line-height:1.4;padding-top:6px}
+  .step .tx small{display:block;font-size:23px;color:#8ea0b6;margin-top:4px}
+
+  #s_chart .cap{position:absolute;bottom:0;left:0;font-size:28px;color:#c5d0de}
+  #s_chart .cap b{color:#f6f1e7;font-weight:600}
+  #s_chart .legend{position:absolute;top:70px;left:0;font-size:20px;color:#8ea0b6;display:flex;gap:24px;align-items:center}
+  #s_chart .legend .sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:8px;vertical-align:-2px}
+
+  .bars{margin-top:44px;max-width:1400px}
+  .bar{display:flex;align-items:center;gap:22px;margin-bottom:26px;opacity:0}
+  .bar .lbl{width:340px;text-align:right;font-size:26px;color:#c5d0de}
+  .bar .track{flex:1;height:46px;position:relative}
+  .bar .fill{height:100%;border-radius:8px;width:0}
+  .bar .val{position:absolute;top:50%;transform:translateY(-50%);left:calc(100% + 18px);font-size:26px;font-weight:600;white-space:nowrap}
+  .foot{font-size:26px;color:#dcb56d;margin-top:18px;font-style:italic}
+
+  table.grid{border-collapse:collapse;margin-top:36px;width:1500px}
+  table.grid th,table.grid td{padding:20px 26px;text-align:right;font-size:28px;border-bottom:1px solid rgba(255,255,255,.08)}
+  table.grid th{font-family:"JetBrains Mono",monospace;font-size:20px;letter-spacing:.12em;color:#8ea0b6;text-transform:uppercase}
+  table.grid td:first-child,table.grid th:first-child{text-align:left;color:#c5d0de}
+  table.grid td{font-weight:600;color:#e9eef6}
+  table.grid td.neg{color:#E5484D}
+  table.grid td.pos{color:#3FB950}
+  table.grid tr.hl td{background:rgba(193,154,69,.07)}
+  .gridnote{font-size:24px;color:#8ea0b6;margin-top:26px}
+
+  .cards{display:flex;gap:28px;margin-top:44px}
+  .card{flex:1;border:1px solid #33465f;border-radius:16px;padding:34px 32px;background:rgba(255,255,255,.03);opacity:0}
+  .card h3{font-size:26px;color:#c5d0de;font-weight:600;margin-bottom:22px}
+  .card .cagr{font-family:"Lora",serif;font-size:64px;font-weight:700;line-height:1}
+  .card .cagr small{font-size:26px;font-weight:500}
+  .card .row2{display:flex;gap:26px;margin-top:24px;font-size:24px;color:#c5d0de}
+  .card .row2 b{color:#f6f1e7}
+  .card .row2 span{display:block;font-size:19px;color:#8ea0b6;margin-top:2px}
+
+  #s_stress .range{font-family:"Lora",serif;font-size:96px;font-weight:700;color:#dcb56d;line-height:1.1;text-align:center}
+  #s_stress .rangelbl{font-size:28px;color:#c5d0de;margin-top:16px;text-align:center}
+  .sbar{display:flex;align-items:center;gap:22px;margin-bottom:14px;opacity:0}
+  .sbar .lbl{width:430px;text-align:right;font-size:22px;color:#c5d0de}
+  .sbar .track{flex:1;height:30px;position:relative}
+  .sbar .fill{height:100%;border-radius:6px;width:0}
+  .sbar .val{position:absolute;top:50%;transform:translateY(-50%);left:calc(100% + 14px);font-size:22px;font-weight:600;white-space:nowrap}
+
+  #s_verdict .warn{display:inline-flex;align-items:center;gap:16px;font-family:"Lora",serif;font-size:58px;color:#f0b04a;font-weight:600;margin-bottom:30px}
+  #s_verdict .warn svg{width:50px;height:50px}
+
+  #s_cta .repo{display:inline-block;margin-top:34px;font-family:"JetBrains Mono",monospace;font-size:26px;color:#dcb56d;border:1px solid #6b5626;border-radius:10px;padding:16px 28px;background:rgba(193,154,69,.07)}
+  #s_cta .next{font-size:30px;color:#c5d0de;margin-top:34px}
+  #s_cta .brand{display:flex;align-items:center;gap:14px;margin-top:46px}
+  #s_cta .brand svg{width:38px;height:38px}
+  #s_cta .brand span{font-family:"Lora",serif;font-size:34px;color:#e9dcc0}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <canvas id="cv" width="1920" height="1080"></canvas>
+
+  <div class="chrome" id="brandmark">
+    <svg viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="6" fill="#16273f"/><path d="M4 22 L12 14 L18 19 L28 7" stroke="#c19a45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="7" r="2.6" fill="#c19a45"/></svg>
+    <span>Quant AI Lab</span>
+  </div>
+  <div class="chrome" id="eplabel">EP.03</div>
+  <div class="chrome" id="disclaimer">Educational only — not financial advice.</div>
+  <div id="progress"></div>
+
+  <!-- 1 HOOK -->
+  <div class="scene" id="s_hook">
+    <div class="eyebrow">Quant AI Lab · Episode 03</div>
+    <h1>Can you actually<br>trade the regimes?</h1>
+    <div class="sub">Episode 2's warning, answered with numbers — costs, slippage, sizing, and returns on capital.</div>
+  </div>
+
+  <!-- 2 RECAP -->
+  <div class="scene" id="s_recap">
+    <div class="eyebrow">Quick recap</div>
+    <h1>The walk-forward signal, plus<br>everything a real backtest needs.</h1>
+    <div class="row">
+      <div class="pill">74.8% agreement with hindsight</div>
+      <div class="pill">First signal: Jan 2012</div>
+      <div class="pill warn">Missing: costs · slippage · sizing</div>
+      <div class="pill fix">This episode: all of it, on capital</div>
+    </div>
+  </div>
+
+  <!-- 3 METHOD -->
+  <div class="scene" id="s_method">
+    <div class="eyebrow">The method</div>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div class="tx">Charge every trade <small>3 bps base case, 0 and 10 shown — plus 2 bps slippage on flip days</small></div></div>
+      <div class="step"><div class="n">2</div><div class="tx">Three ways to size <small>always on · scaled by regime · targeted at 12% volatility</small></div></div>
+      <div class="step"><div class="n">3</div><div class="tx">Lag every position one day <small>a signal known only at the close cannot be traded at that close</small></div></div>
+    </div>
+  </div>
+
+  <!-- 4 CHART -->
+  <div class="scene" id="s_chart">
+    <div class="eyebrow">Equity curves, net of base costs</div>
+    <div class="cap">From the first signal, Jan 2012. Always on <b style="color:#E5484D">−38%</b> · regime-scaled <b style="color:#E0A83E">+56%</b> · vol-targeted <b style="color:#3FB950">+100%</b>.</div>
+    <div class="legend">
+      <span><span class="sw" style="background:#E5484D"></span>always on</span>
+      <span><span class="sw" style="background:#E0A83E"></span>regime-scaled</span>
+      <span><span class="sw" style="background:#3FB950"></span>vol-targeted</span>
+    </div>
+  </div>
+
+  <!-- 5 LAG -->
+  <div class="scene" id="s_lag">
+    <div class="eyebrow">The implementation lag alone</div>
+    <div class="kicker">Gross CAGR, unlagged vs lagged one day — what the lag costs per year:</div>
+    <div class="bars">
+      <div class="bar" id="lag_always"><div class="lbl">ALWAYS ON</div><div class="track"><div class="fill" style="background:#E5484D"></div><div class="val" style="color:#E5484D">0.00 pp / yr</div></div></div>
+      <div class="bar" id="lag_regime"><div class="lbl">REGIME-SCALED</div><div class="track"><div class="fill" style="background:#E0A83E"></div><div class="val" style="color:#E0A83E">0.62 pp / yr</div></div></div>
+      <div class="bar" id="lag_voltarget"><div class="lbl">VOL-TARGETED</div><div class="track"><div class="fill" style="background:#3FB950"></div><div class="val" style="color:#3FB950">0.28 pp / yr</div></div></div>
+    </div>
+    <div class="foot">The lag costs always-on nothing — it never trades.</div>
+  </div>
+
+  <!-- 6 COSTS -->
+  <div class="scene" id="s_costs">
+    <div class="eyebrow">Costs: the sensitivity grid</div>
+    <div class="kicker">Net CAGR by cost per trade <span style="color:#e0e7f0">(plus 2 bps slippage on flip days)</span>:</div>
+    <table class="grid">
+      <tr><th>Variant</th><th>0 bps</th><th>3 bps · base</th><th>10 bps</th><th>Cost drag / yr</th></tr>
+      <tr><td>Always on</td><td class="neg">−3.12%</td><td class="neg">−3.13%</td><td class="neg">−3.13%</td><td>0.3 bps</td></tr>
+      <tr class="hl"><td>Regime-scaled</td><td class="pos">+3.58%</td><td class="pos">+3.04%</td><td class="pos">+1.79%</td><td>87.3 bps</td></tr>
+      <tr><td>Vol-targeted</td><td class="pos">+4.89%</td><td class="pos">+4.79%</td><td class="pos">+4.56%</td><td>11.1 bps</td></tr>
+    </table>
+    <div class="gridnote">Always on flips 0.1× a year. Regime-scaled flips 31×. Vol-targeted flips 5.2×.</div>
+  </div>
+
+  <!-- 7 SIZING -->
+  <div class="scene" id="s_sizing">
+    <div class="eyebrow">Net of base costs — the three variants</div>
+    <div class="cards">
+      <div class="card" id="card_always">
+        <h3>ALWAYS ON</h3>
+        <div class="cagr" style="color:#E5484D">−3.13<small>% / yr</small></div>
+        <div class="row2"><div><b>−0.37</b><span>Sharpe</span></div><div><b>−76.4%</b><span>Max drawdown</span></div></div>
+      </div>
+      <div class="card" id="card_regime">
+        <h3>REGIME-SCALED</h3>
+        <div class="cagr" style="color:#E0A83E">+3.04<small>% / yr</small></div>
+        <div class="row2"><div><b>0.75</b><span>Sharpe</span></div><div><b>−43.7%</b><span>Max drawdown</span></div></div>
+      </div>
+      <div class="card" id="card_voltarget">
+        <h3>VOL-TARGETED</h3>
+        <div class="cagr" style="color:#3FB950">+4.79<small>% / yr</small></div>
+        <div class="row2"><div><b>1.34</b><span>Sharpe</span></div><div><b>−34.6%</b><span>Max drawdown</span></div></div>
+      </div>
+    </div>
+    <div class="foot" style="margin-top:36px">The signal does not make selling volatility profitable. Sizing does.</div>
+  </div>
+
+  <!-- 8 STRESS -->
+  <div class="scene" id="s_stress">
+    <div class="eyebrow">Stress test: how fragile is this?</div>
+    <div class="range">−12.7% to +3.3%</div>
+    <div class="rangelbl">Always-on headline CAGR across stress configs — a 15.9 point spread</div>
+    <div style="margin-top:34px" id="stressbars">
+      <div class="sbar"><div class="lbl">Base: monthly, 2y burn-in</div><div class="track"><div class="fill" style="background:#E5484D" data-w="24"></div><div class="val" style="color:#E5484D">−3.13%</div></div></div>
+      <div class="sbar"><div class="lbl">Refit quarterly</div><div class="track"><div class="fill" style="background:#E5484D" data-w="24"></div><div class="val" style="color:#E5484D">−3.13%</div></div></div>
+      <div class="sbar"><div class="lbl">Burn-in 1 year</div><div class="track"><div class="fill" style="background:#E5484D" data-w="42"></div><div class="val" style="color:#E5484D">−5.45%</div></div></div>
+      <div class="sbar"><div class="lbl">Burn-in 3 years</div><div class="track"><div class="fill" style="background:#E5484D" data-w="32"></div><div class="val" style="color:#E5484D">−4.15%</div></div></div>
+      <div class="sbar"><div class="lbl">Premium 0.06% / day</div><div class="track"><div class="fill" style="background:#E5484D" data-w="60"></div><div class="val" style="color:#E5484D">−7.89%</div></div></div>
+      <div class="sbar"><div class="lbl">Premium 0.10% / day</div><div class="track"><div class="fill" style="background:#3FB950" data-w="14"></div><div class="val" style="color:#3FB950">+1.88%</div></div></div>
+      <div class="sbar"><div class="lbl">Buffer 1.2% (safe move)</div><div class="track"><div class="fill" style="background:#E5484D" data-w="97"></div><div class="val" style="color:#E5484D">−12.66%</div></div></div>
+      <div class="sbar"><div class="lbl">Buffer 1.8% (safe move)</div><div class="track"><div class="fill" style="background:#3FB950" data-w="25"></div><div class="val" style="color:#3FB950">+3.28%</div></div></div>
+    </div>
+    <div class="foot">Most fragile assumption: the buffer — the 1.5% “safe” daily move.</div>
+  </div>
+
+  <!-- 9 VERDICT -->
+  <div class="scene" id="s_verdict">
+    <div class="warn"><svg viewBox="0 0 24 24" fill="none" stroke="#f0b04a" stroke-width="1.8"><path d="M12 3 L22 20 H2 Z"/><path d="M12 10v5" stroke-linecap="round"/><circle cx="12" cy="17.5" r="0.4" fill="#f0b04a" stroke="none"/></svg> The honest answer.</div>
+    <div class="big">The regime signal is a <em>risk switch</em>,<br>not a standalone edge.</div>
+    <div class="lead" style="margin-top:36px">Always-on loses 3.1% a year <span class="g">even at zero costs</span>. Size by regime or by volatility and the same signal turns positive — but that result still rests on the proxy's own assumptions.</div>
+  </div>
+
+  <!-- 10 CTA -->
+  <div class="scene" id="s_cta">
+    <div class="eyebrow">Your turn</div>
+    <h1 style="font-size:60px">The code is open. Run it.<br>Change the assumptions.</h1>
+    <div class="repo">github.com/Omazesoft/quant-ai-vol-regimes</div>
+    <div class="next">Next up: does the signal work on another asset at all?</div>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="6" fill="#16273f"/><path d="M4 22 L12 14 L18 19 L28 7" stroke="#c19a45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="7" r="2.6" fill="#c19a45"/></svg>
+      <span>Quant AI Lab — subscribe</span>
+    </div>
+  </div>
+
+</div></div>
+
+<script src="data.js"></script>
+<script src="episode_timeline.js"></script>
+<script>
+const RENDER = new URLSearchParams(location.search).has('render');
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const prog=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+const easeOut=x=>1-Math.pow(1-x,3);
+const easeIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+
+// ---- chart: three equity curves, net of base costs ----
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const V=EP3_DATA.variants;
+const SERIES=[{k:'always',c:'#E5484D'},{k:'regime',c:'#E0A83E'},{k:'voltarget',c:'#3FB950'}];
+const N=V.always.equity.length;
+let lo=1e18,hi=-1e18;
+for(const s of SERIES)for(const p of V[s.k].equity){if(p[1]<lo)lo=p[1];if(p[1]>hi)hi=p[1]}
+const pd=(hi-lo)*.12;lo-=pd;hi+=pd;
+const R={l:150,r:1770,t:400,b:820};
+const X=i=>R.l+(i/(N-1))*(R.r-R.l),Y=v=>R.b-(v-lo)/(hi-lo)*(R.b-R.t);
+function drawChart(frac,alpha){
+  ctx.clearRect(0,0,1920,1080);ctx.save();ctx.globalAlpha=alpha;
+  ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1;
+  for(let k=0;k<=3;k++){const y=R.t+(R.b-R.t)*k/3;ctx.beginPath();ctx.moveTo(R.l,y);ctx.lineTo(R.r,y);ctx.stroke()}
+  // break-even line at equity 1.0
+  ctx.strokeStyle='rgba(233,238,246,.28)';ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(R.l,Y(1));ctx.lineTo(R.r,Y(1));ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='rgba(200,205,215,.5)';ctx.font='400 19px Inter';ctx.textAlign='right';ctx.fillText('break-even',R.r-8,Y(1)-10);
+  const count=Math.max(2,Math.floor(frac*N));
+  ctx.textAlign='center';ctx.font='400 20px Inter';
+  for(const yt of EP3_DATA.yearticks)if(yt.i<=count){const x=X(yt.i);ctx.fillStyle='rgba(200,205,215,.38)';ctx.fillText(yt.year,x,R.b+38)}
+  for(const s of SERIES){
+    const eq=V[s.k].equity;ctx.strokeStyle=s.c;ctx.lineWidth=3;ctx.lineJoin='round';ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(X(0),Y(eq[0][1]));
+    for(let i=1;i<count;i++)ctx.lineTo(X(i),Y(eq[i][1]));
+    ctx.stroke();
+    if(frac<1){const li=count-1;ctx.fillStyle=s.c;ctx.beginPath();ctx.arc(X(li),Y(eq[li][1]),6,0,7);ctx.fill()}
+    else{const li=N-1;ctx.fillStyle=s.c;ctx.beginPath();ctx.arc(X(li),Y(eq[li][1]),6,0,7);ctx.fill();
+      ctx.font='600 22px Inter';ctx.textAlign='left';ctx.fillText(eq[li][1].toFixed(2)+'×',X(li)+14,Y(eq[li][1])+7)}
+  }
+  ctx.restore();
+}
+
+const methodSteps=[...document.querySelectorAll('#s_method .step')];
+const lagBars=[...document.querySelectorAll('#s_lag .bar')];
+const lagWidths={'lag_always':0,'lag_regime':89,'lag_voltarget':40};
+const cards=[...document.querySelectorAll('#s_sizing .card')];
+const stressBars=[...document.querySelectorAll('#s_stress .sbar')];
+const scenes=TIMELINE.map(s=>document.getElementById('s_'+s.name));
+const nextStart=TIMELINE.map((s,i)=>i<TIMELINE.length-1?TIMELINE[i+1].start:TOTAL);
+
+function staggeredIn(els,local,base,step,rise){els.forEach((el,k)=>{const p=easeOut(prog(local,base+k*step,base+k*step+0.7));el.style.opacity=p;el.style.transform=`translateY(${(1-p)*rise}px)`})}
+
+function seek(t){
+  document.getElementById('progress').style.width=(clamp(t/TOTAL,0,1)*1920)+'px';
+  let chartDrawn=false;
+  TIMELINE.forEach((sc,i)=>{
+    const el=scenes[i],vEnd=nextStart[i],local=t-sc.start;
+    const active=t>=sc.start-0.001&&t<vEnd;
+    if(!active){el.style.opacity=0;return}
+    const inP=easeOut(prog(t,sc.start,sc.start+0.5));
+    const outP=prog(t,vEnd-0.4,vEnd);
+    el.style.opacity=inP*(1-outP);
+    el.style.transform=`translateY(${(1-inP)*16 - outP*10}px)`;
+    if(sc.name==='method') staggeredIn(methodSteps,local,0.4,0.55,20);
+    if(sc.name==='chart'){drawChart(easeIO(clamp((local-0.3)/(sc.dur-1.3),0,1)),inP*(1-outP));chartDrawn=true;}
+    if(sc.name==='lag'){
+      lagBars.forEach((bar,k)=>{
+        bar.style.opacity=easeOut(prog(local,0.8+k*0.4,1.3+k*0.4));
+        const w=lagWidths[bar.id]||0;
+        bar.querySelector('.fill').style.width=(easeOut(prog(local,1.0+k*0.4,2.0+k*0.4))*w)+'%';
+      });
+    }
+    if(sc.name==='sizing') staggeredIn(cards,local,0.5,0.5,20);
+    if(sc.name==='stress'){
+      stressBars.forEach((bar,k)=>{
+        bar.style.opacity=easeOut(prog(local,0.6+k*0.25,1.1+k*0.25));
+        const w=parseFloat(bar.querySelector('.fill').dataset.w);
+        bar.querySelector('.fill').style.width=(easeOut(prog(local,0.8+k*0.25,1.6+k*0.25))*w)+'%';
+      });
+    }
+  });
+  if(!chartDrawn) ctx.clearRect(0,0,1920,1080);
+}
+window.seek=seek;window.DURATION=TOTAL;
+
+if(!RENDER){
+  let start=null;
+  const loop=ts=>{if(start===null)start=ts;let t=(ts-start)/1000;if(t>TOTAL+1.2){start=ts;t=0}seek(Math.min(t,TOTAL));requestAnimationFrame(loop)};
+  requestAnimationFrame(loop);
+  document.body.addEventListener('click',()=>{start=null});
+}
+function fit(){const s=RENDER?1:Math.min(innerWidth/1920,(innerHeight-10)/1080);document.getElementById('stage').style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+</script>
+</body>
+</html>
